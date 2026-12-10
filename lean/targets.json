@@ -9,5 +9,35 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-234809-959F-ThreeWeightPauliBayesianInversionOnlyAtMaximalMixing",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Show that for every Pauli channel $\\mathcal P$ specified below and every qubit density matrix $\\rho$, a Bayesian inverse of $\\mathcal P$ with respect to $\\rho$ exists if and only if $\\rho=I_2/2$. Also verify Hilbert–Schmidt self-adjointness, $\\mathcal P^\\dagger=\\mathcal P$, so the same Pauli channel appears on both sides of the quantum Bayes rule.",
+          "title": "Is the maximally mixed state the only state with a Bayesian inverse for a three-weight Pauli channel?",
+          "value": "Decide whether operational time reversal can occur away from the maximally mixed state for Pauli channels with three nonzero weights. Resolve the existence question uniformly over all such channels and all qubit states."
+        },
+        "zh": {
+          "statement": "证明对下述每个泡利信道 $\\mathcal P$ 和每个量子比特密度矩阵 $\\rho$，$\\mathcal P$ 关于 $\\rho$ 的贝叶斯逆存在，当且仅当 $\\rho=I_2/2$。同时验证 $\\mathcal P$ 关于希尔伯特–施密特内积自伴，即 $\\mathcal P^\\dagger=\\mathcal P$，从而可在量子贝叶斯法则的两边使用同一个泡利信道。",
+          "title": "恰有三个非零权重的泡利信道是否仅在最大混合态下存在贝叶斯逆？",
+          "value": "判定恰有三个非零权重的泡利信道能否在最大混合态以外实现操作性时间反演，并统一解决所有此类信道和所有量子比特态的贝叶斯逆存在性问题。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Ouyang Ting",
+          "James Fullwood",
+          "Zhen Wu"
+        ],
+        "locator": "arXiv:2605.10375v1, Section V, page 7, final paragraph before Acknowledgments. Definitions in Section II, equation (1), and Section II, equation (3).",
+        "path": "README.md",
+        "prior_credit": "Ting, Fullwood and Wu raised the three-weight case in their concluding remarks. Their paper gives the general Choi criterion in Theorem 2 and proves the maximally mixed case via the adjoint. The pinned Trureturing formalization proves the full three-weight equivalence.",
+        "revision": "d6e18691d9f56fcd3b98dce75b280316cd0756a7",
+        "sha256": "5d5388e33278f147c7ac1debb03fb0ee21509b865d6580f7dc32769683ac38ec"
+      },
+      "state": "preparing",
+      "target_digest": "21615ee66c5ec4707e538869969936f5dace3946c9365430cbcf879efd0045af"
+    }
+  }
 }
