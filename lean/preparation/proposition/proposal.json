@@ -1,0 +1,113 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $p_0,p_1,p_2,p_3\\ge 0$ satisfy $\\sum_{\\mu=0}^3p_\\mu=1$ with exactly three nonzero entries.",
+      "id": "weights",
+      "lean_fragment": "∀ p : Fin 4 → ℝ, (∀ μ, 0 ≤ p μ) → ∑ μ, p μ = 1 →\n    (Finset.univ.filter fun μ => p μ ≠ 0).card = 3 →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $\\sigma_0=I_2$ and let $\\sigma_1,\\sigma_2,\\sigma_3$ be the standard Pauli matrices $X,Y,Z$. The Pauli channel is\n$$\\mathcal P(A)=\\sum_{\\mu=0}^3p_\\mu\\sigma_\\mu A\\sigma_\\mu,\\qquad A\\in M_2(\\mathbb C).$$",
+      "id": "pauli-channel",
+      "lean_fragment": "def threeWeightPauliX : ThreeWeightQubitMatrix := !![0, 1; 1, 0]\ndef threeWeightPauliZ : ThreeWeightQubitMatrix := !![1, 0; 0, -1]\n\nnoncomputable def threeWeightPauliMatrices : Fin 4 → ThreeWeightQubitMatrix :=\n  ![1, threeWeightPauliX, Complex.I • (threeWeightPauliX * threeWeightPauliZ),\n    threeWeightPauliZ]\n\nnoncomputable def threeWeightPauliChannel (p : Fin 4 → ℝ) : ThreeWeightQubitMap where\n  toFun A := ∑ μ, (p μ : ℂ) • (threeWeightPauliMatrices μ * A * threeWeightPauliMatrices μ)\n  map_add' A B := by simp [Matrix.mul_add, Matrix.add_mul, smul_add, Finset.sum_add_distrib]\n  map_smul' c A := by\n    simp only [RingHom.id_apply, Matrix.mul_smul, Matrix.smul_mul, smul_smul,\n      Finset.smul_sum, mul_comm]",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A qubit density matrix satisfies $\\rho\\succeq 0$ and $\\operatorname{Tr}(\\rho)=1$. The quantifier includes pure states.",
+      "id": "density-domain",
+      "lean_fragment": "def threeWeightDensity (ρ : ThreeWeightQubitMatrix) : Prop :=\n  ρ.PosSemidef ∧ Matrix.trace ρ = 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a linear map $\\mathcal N$ on $M_2(\\mathbb C)$, put\n$$\\mathscr J[\\mathcal N]=(\\mathrm{id}\\otimes\\mathcal N)(\\mathrm{SWAP}),\\qquad\n\\mathrm{SWAP}=\\sum_{i,j=0}^1 |i\\rangle\\langle j|\\otimes |j\\rangle\\langle i|.$$",
+      "id": "jamiolkowski",
+      "lean_fragment": "noncomputable def threeWeightJam (N : ThreeWeightQubitMap) :\n    Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=\n  ∑ i, ∑ j, Matrix.kronecker (Matrix.single i j 1) (N (Matrix.single j i 1))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A Bayesian inverse of $\\mathcal P$ with respect to $\\rho$ is a completely positive trace-preserving complex-linear map $\\mathcal F$ on $M_2(\\mathbb C)$ satisfying\n$$\\{\\mathcal P(\\rho)\\otimes I_2,\\mathscr J[\\mathcal F]\\}\n=\\{I_2\\otimes\\rho,\\mathscr J[\\mathcal P^\\dagger]\\},$$\nwhere $\\{A,B\\}=AB+BA$ and $\\mathcal P^\\dagger$ is the adjoint for the Hilbert–Schmidt inner product $\\langle A,B\\rangle=\\operatorname{Tr}(A^\\dagger B)$.",
+      "id": "bayes-rule",
+      "lean_fragment": "noncomputable def threeWeightChoi (N : ThreeWeightQubitMap) :\n    Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=\n  fun (j₁, i₁) (j₂, i₂) ↦ N (Matrix.single i₁ i₂ 1) j₁ j₂\n\ndef threeWeightCPTP (N : ThreeWeightQubitMap) : Prop :=\n  (threeWeightChoi N).PosSemidef ∧ ∀ A, Matrix.trace (N A) = Matrix.trace A\n\ndef threeWeightDensity (ρ : ThreeWeightQubitMatrix) : Prop :=\n  ρ.PosSemidef ∧ Matrix.trace ρ = 1\n\ndef threeWeightBayesianInverse (E Eadj F : ThreeWeightQubitMap)\n    (ρ : ThreeWeightQubitMatrix) : Prop :=\n  threeWeightCPTP F ∧\n    (Matrix.kronecker (E ρ) 1 * threeWeightJam F + threeWeightJam F * Matrix.kronecker (E ρ) 1 =\n      Matrix.kronecker 1 ρ * threeWeightJam Eadj + threeWeightJam Eadj * Matrix.kronecker 1 ρ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Also verify Hilbert–Schmidt self-adjointness, $\\mathcal P^\\dagger=\\mathcal P$, so the same Pauli channel appears on both sides of the quantum Bayes rule.",
+      "id": "self-adjointness",
+      "lean_fragment": "(∀ A B : ThreeWeightQubitMatrix,\n        Matrix.trace (Aᴴ * threeWeightPauliChannel p B) =\n          Matrix.trace ((threeWeightPauliChannel p A)ᴴ * B)) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Show that for every Pauli channel $\\mathcal P$ specified below and every qubit density matrix $\\rho$, a Bayesian inverse of $\\mathcal P$ with respect to $\\rho$ exists if and only if $\\rho=I_2/2$.",
+      "id": "both-existence-directions",
+      "lean_fragment": "∀ ρ : ThreeWeightQubitMatrix, threeWeightDensity ρ →\n        ((∃ F, threeWeightBayesianInverse\n          (threeWeightPauliChannel p) (threeWeightPauliChannel p) F ρ) ↔\n          ρ = (1 / 2 : ℂ) • 1)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-d6e18691d9f56fcd3b98dce75b280316cd0756a7",
+  "reading": {
+    "en": {
+      "contribution": "The target asks for an existence criterion over all such probability vectors and all qubit density matrices, including pure states. It also verifies the channel's Hilbert–Schmidt self-adjointness, which identifies the adjoint used in the quantum Bayes rule.",
+      "credit": "Ouyang Ting, James Fullwood, and Zhen Wu posed the three-weight question in Section V. Their paper gives the Bayes rule, the maximally mixed case, and a general Choi criterion. The fixed Trureturing theorem proves the full Pauli-channel equivalence.",
+      "motivation": "A Bayesian inverse describes the reverse process in a sequential measurement and preserves the corresponding two-time correlations. For Pauli noise with exactly three active weights, the authors singled out the question of whether any state other than the maximally mixed state permits this reversal.",
+      "statement": "Show that for every Pauli channel $\\mathcal P$ specified below and every qubit density matrix $\\rho$, a Bayesian inverse of $\\mathcal P$ with respect to $\\rho$ exists if and only if $\\rho=I_2/2$. Also verify Hilbert–Schmidt self-adjointness, $\\mathcal P^\\dagger=\\mathcal P$, so the same Pauli channel appears on both sides of the quantum Bayes rule.",
+      "title": "Is the maximally mixed state the only state with a Bayesian inverse for a three-weight Pauli channel?"
+    },
+    "zh": {
+      "contribution": "冻结目标要求统一判定所有此类概率向量和所有量子比特密度矩阵的逆信道存在性，涵盖纯态。目标同时验证泡利信道关于希尔伯特–施密特内积自伴，以确定量子贝叶斯法则中所用的伴随信道。",
+      "credit": "Ouyang Ting、James Fullwood 和 Zhen Wu 在论文第五节提出三权重问题。论文给出量子贝叶斯法则、最大混合态的情形和一般的崔矩阵判据。固定版本中的 Trureturing 定理证明了完整的泡利信道等价关系。",
+      "motivation": "贝叶斯逆描述顺序测量中的逆向过程，并保持相应的两时测量关联。对恰有三个非零权重的泡利噪声，原作者提出了一个具体问题，即最大混合态以外是否还有态允许这种反演。",
+      "statement": "证明对下述每个泡利信道 $\\mathcal P$ 和每个量子比特密度矩阵 $\\rho$，$\\mathcal P$ 关于 $\\rho$ 的贝叶斯逆存在，当且仅当 $\\rho=I_2/2$。同时验证 $\\mathcal P$ 关于希尔伯特–施密特内积自伴，即 $\\mathcal P^\\dagger=\\mathcal P$，从而可在量子贝叶斯法则的两边使用同一个泡利信道。",
+      "title": "恰有三个非零权重的泡利信道是否仅在最大混合态下存在贝叶斯逆？"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-234809-959F-ThreeWeightPauliBayesianInversionOnlyAtMaximalMixing",
+  "review_scope": {
+    "boundary_cases": "The target covers every position of the zero weight and every rank-one density matrix. Semidefinite positivity admits both singular and full-rank states.",
+    "correspondence": {
+      "conclusion": "The Pauli channel equals its Hilbert–Schmidt adjoint. A Bayesian inverse exists exactly for the normalized identity state.",
+      "correspondence": "The Lean statement takes the self-adjointness trace identity as its first conjunct and then quantifies over all density matrices. Its existential candidate meets Choi positivity, trace preservation and the same tensor anticommutator equation.",
+      "definitions": "Section II supplies the two-dimensional complex matrix setting, the probability-weighted Pauli mixture, the Jamiołkowski swap construction and the Bayes rule for a completely positive trace-preserving reverse channel.",
+      "hypotheses": "There are four nonnegative real weights summing to one, with precisely three nonzero entries. The input is any positive semidefinite two-by-two matrix of trace one.",
+      "reviewer": "site-review-OgvJdnBuMlSbg0tvrbPPME2crh_0ZaxChr4HUEj-eKw",
+      "scope": "The target settles the first possibility posed in Section V. The measure-zero observation follows from the singleton conclusion. The unital-channel transport by Proposition one is a separate application of the Pauli statement.",
+      "source_statement": "In Section V, page seven, Ting, Fullwood, and Wu say that the maximally mixed state may be the only state admitting a Bayesian inverse for a Pauli channel with exactly three nonzero weights."
+    },
+    "dependencies": "The target uses Mathlib matrix, finite-sum, linear-map and positive semidefinite definitions. The cited proof uses the fixed Trureturing result and the Choi complete-positivity equivalence to match the representation of an inverse.",
+    "domains": "The weight indices are the four elements of the finite index type. Inputs and outputs are two-by-two complex matrices. The Choi and Jamiołkowski matrices are indexed by ordered pairs of qubit basis indices.",
+    "nonvacuity": "Three equal positive weights and one zero satisfy the channel hypotheses. The normalized identity and rank-one projections satisfy the state hypotheses.",
+    "preparer": "site-publication-d6e18691d9f56fcd3b98dce75b280316cd0756a7",
+    "reviewer": "site-review-OgvJdnBuMlSbg0tvrbPPME2crh_0ZaxChr4HUEj-eKw",
+    "source_sha256": "5d5388e33278f147c7ac1debb03fb0ee21509b865d6580f7dc32769683ac38ec",
+    "target_digest": "21615ee66c5ec4707e538869969936f5dace3946c9365430cbcf879efd0045af"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Ouyang Ting",
+      "James Fullwood",
+      "Zhen Wu"
+    ],
+    "locator": "arXiv:2605.10375v1, Section V, page 7, final paragraph before Acknowledgments. Definitions in Section II, equation (1), and Section II, equation (3).",
+    "path": "README.md",
+    "prior_credit": "Ting, Fullwood and Wu raised the three-weight case in their concluding remarks. Their paper gives the general Choi criterion in Theorem 2 and proves the maximally mixed case via the adjoint. The pinned Trureturing formalization proves the full three-weight equivalence.",
+    "revision": "d6e18691d9f56fcd3b98dce75b280316cd0756a7",
+    "sha256": "5d5388e33278f147c7ac1debb03fb0ee21509b865d6580f7dc32769683ac38ec"
+  },
+  "source_digest": "5d5388e33278f147c7ac1debb03fb0ee21509b865d6580f7dc32769683ac38ec",
+  "sources": {
+    "README.md": {
+      "sha256": "5d5388e33278f147c7ac1debb03fb0ee21509b865d6580f7dc32769683ac38ec"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators ComplexOrder MatrixOrder\nopen Matrix\n\nabbrev ThreeWeightQubitMatrix := Matrix (Fin 2) (Fin 2) ℂ\nabbrev ThreeWeightQubitMap := ThreeWeightQubitMatrix →ₗ[ℂ] ThreeWeightQubitMatrix\n\ndef threeWeightPauliX : ThreeWeightQubitMatrix := !![0, 1; 1, 0]\ndef threeWeightPauliZ : ThreeWeightQubitMatrix := !![1, 0; 0, -1]\n\nnoncomputable def threeWeightPauliMatrices : Fin 4 → ThreeWeightQubitMatrix :=\n  ![1, threeWeightPauliX, Complex.I • (threeWeightPauliX * threeWeightPauliZ),\n    threeWeightPauliZ]\n\nnoncomputable def threeWeightPauliChannel (p : Fin 4 → ℝ) : ThreeWeightQubitMap where\n  toFun A := ∑ μ, (p μ : ℂ) • (threeWeightPauliMatrices μ * A * threeWeightPauliMatrices μ)\n  map_add' A B := by simp [Matrix.mul_add, Matrix.add_mul, smul_add, Finset.sum_add_distrib]\n  map_smul' c A := by\n    simp only [RingHom.id_apply, Matrix.mul_smul, Matrix.smul_mul, smul_smul,\n      Finset.smul_sum, mul_comm]\n\nnoncomputable def threeWeightJam (N : ThreeWeightQubitMap) :\n    Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=\n  ∑ i, ∑ j, Matrix.kronecker (Matrix.single i j 1) (N (Matrix.single j i 1))\n\nnoncomputable def threeWeightChoi (N : ThreeWeightQubitMap) :\n    Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=\n  fun (j₁, i₁) (j₂, i₂) ↦ N (Matrix.single i₁ i₂ 1) j₁ j₂\n\ndef threeWeightCPTP (N : ThreeWeightQubitMap) : Prop :=\n  (threeWeightChoi N).PosSemidef ∧ ∀ A, Matrix.trace (N A) = Matrix.trace A\n\ndef threeWeightDensity (ρ : ThreeWeightQubitMatrix) : Prop :=\n  ρ.PosSemidef ∧ Matrix.trace ρ = 1\n\ndef threeWeightBayesianInverse (E Eadj F : ThreeWeightQubitMap)\n    (ρ : ThreeWeightQubitMatrix) : Prop :=\n  threeWeightCPTP F ∧\n    (Matrix.kronecker (E ρ) 1 * threeWeightJam F + threeWeightJam F * Matrix.kronecker (E ρ) 1 =\n      Matrix.kronecker 1 ρ * threeWeightJam Eadj + threeWeightJam Eadj * Matrix.kronecker 1 ρ)\n\ndef wishpool_target_prop : Prop :=\n  ∀ p : Fin 4 → ℝ, (∀ μ, 0 ≤ p μ) → ∑ μ, p μ = 1 →\n    (Finset.univ.filter fun μ => p μ ≠ 0).card = 3 →\n      (∀ A B : ThreeWeightQubitMatrix,\n        Matrix.trace (Aᴴ * threeWeightPauliChannel p B) =\n          Matrix.trace ((threeWeightPauliChannel p A)ᴴ * B)) ∧\n      ∀ ρ : ThreeWeightQubitMatrix, threeWeightDensity ρ →\n        ((∃ F, threeWeightBayesianInverse\n          (threeWeightPauliChannel p) (threeWeightPauliChannel p) F ρ) ↔\n          ρ = (1 / 2 : ℂ) • 1)\n",
+    "state": "preparing",
+    "target_digest": "21615ee66c5ec4707e538869969936f5dace3946c9365430cbcf879efd0045af"
+  },
+  "target_id": "proposition"
+}
