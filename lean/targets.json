@@ -24,6 +24,30 @@
           "value": "判定恰有三个非零权重的泡利信道能否在最大混合态以外实现操作性时间反演，并统一解决所有此类信道和所有量子比特态的贝叶斯逆存在性问题。"
         }
       },
+      "review": {
+        "boundary_cases": "The target covers every position of the zero weight and every rank-one density matrix. Semidefinite positivity admits both singular and full-rank states.",
+        "correspondence": {
+          "conclusion": "The Pauli channel equals its Hilbert–Schmidt adjoint. A Bayesian inverse exists exactly for the normalized identity state.",
+          "correspondence": "The Lean statement takes the self-adjointness trace identity as its first conjunct and then quantifies over all density matrices. Its existential candidate meets Choi positivity, trace preservation and the same tensor anticommutator equation.",
+          "definitions": "Section II supplies the two-dimensional complex matrix setting, the probability-weighted Pauli mixture, the Jamiołkowski swap construction and the Bayes rule for a completely positive trace-preserving reverse channel.",
+          "hypotheses": "There are four nonnegative real weights summing to one, with precisely three nonzero entries. The input is any positive semidefinite two-by-two matrix of trace one.",
+          "reviewer": "site-review-OgvJdnBuMlSbg0tvrbPPME2crh_0ZaxChr4HUEj-eKw",
+          "scope": "The target settles the first possibility posed in Section V. The measure-zero observation follows from the singleton conclusion. The unital-channel transport by Proposition one is a separate application of the Pauli statement.",
+          "source_statement": "In Section V, page seven, Ting, Fullwood, and Wu say that the maximally mixed state may be the only state admitting a Bayesian inverse for a Pauli channel with exactly three nonzero weights."
+        },
+        "dependencies": "The target uses Mathlib matrix, finite-sum, linear-map and positive semidefinite definitions. The cited proof uses the fixed Trureturing result and the Choi complete-positivity equivalence to match the representation of an inverse.",
+        "domains": "The weight indices are the four elements of the finite index type. Inputs and outputs are two-by-two complex matrices. The Choi and Jamiołkowski matrices are indexed by ordered pairs of qubit basis indices.",
+        "evidence": {
+          "audit_sha256": "7ddb4f183f76f89f594787b810a808bbca442676de47d2bb975621253a0e1813",
+          "owner_pull_request": 1,
+          "proposal_sha256": "3d41730f00cfc0b9a440f82a784fa24ef2b8d3eda8ac9e0a146229572ef47810"
+        },
+        "nonvacuity": "Three equal positive weights and one zero satisfy the channel hypotheses. The normalized identity and rank-one projections satisfy the state hypotheses.",
+        "preparer": "site-publication-d6e18691d9f56fcd3b98dce75b280316cd0756a7",
+        "reviewer": "site-review-OgvJdnBuMlSbg0tvrbPPME2crh_0ZaxChr4HUEj-eKw",
+        "source_sha256": "5d5388e33278f147c7ac1debb03fb0ee21509b865d6580f7dc32769683ac38ec",
+        "target_digest": "21615ee66c5ec4707e538869969936f5dace3946c9365430cbcf879efd0045af"
+      },
       "source": {
         "authors": [
           "Ouyang Ting",
@@ -36,7 +60,7 @@
         "revision": "d6e18691d9f56fcd3b98dce75b280316cd0756a7",
         "sha256": "5d5388e33278f147c7ac1debb03fb0ee21509b865d6580f7dc32769683ac38ec"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "21615ee66c5ec4707e538869969936f5dace3946c9365430cbcf879efd0045af"
     }
   }

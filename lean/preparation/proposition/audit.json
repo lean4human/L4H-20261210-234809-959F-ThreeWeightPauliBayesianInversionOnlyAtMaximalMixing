@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The unique zero may occupy any index, including the index of the identity.",
+      "clause": "weights",
+      "conclusion": "The supporting channel hypothesis is a cardinality of exactly three nonzero weights.",
+      "definitions": "Support counts entries that differ from zero over all four indices of the vector.",
+      "dependencies": "The Lean encoding uses the finite index type of size four and counts the filtered universal finite set.",
+      "hypotheses": "Every weight is nonnegative and the sum of the four weights is one.",
+      "nonvacuity": "Three weights of one third and one zero give an admissible vector at each missing-weight index.",
+      "quantifiers": "The probability vector ranges over all four real-valued entries for every channel in the question.",
+      "scope_and_credit": "Section V singles out three nonzero entries of the probability vector in Section II.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A zero weight removes the corresponding term, including the identity term when its weight vanishes.",
+      "clause": "pauli-channel",
+      "conclusion": "The channel sends a matrix to the weighted sum with the same Pauli matrix on both sides of each summand.",
+      "definitions": "The basis lists the identity, X, Y and Z. Multiplying X by Z and then by the imaginary unit gives the standard Y.",
+      "dependencies": "Lean uses matrix multiplication and complex scalar multiplication, with linearity checked as part of the definition.",
+      "hypotheses": "Real probability weights act by their complex embeddings on the two-sided Pauli products.",
+      "nonvacuity": "The map is defined on the entire matrix algebra and the weights permit genuine mixtures of three conjugations.",
+      "quantifiers": "The channel formula applies to each complex two-by-two matrix, including off-diagonal matrix units.",
+      "scope_and_credit": "The mixture of Pauli conjugations is equation three in Section II of Ting, Fullwood, and Wu.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Rank-one projectors satisfy the hypothesis and are included at the surface of the Bloch ball.",
+      "clause": "density-domain",
+      "conclusion": "The equivalence applies to mixed and pure density matrices across the closed Bloch ball.",
+      "definitions": "A state is a positive semidefinite complex two-by-two matrix of trace one.",
+      "dependencies": "Mathlib matrix positivity and matrix trace express the two density conditions directly.",
+      "hypotheses": "Positivity is semidefinite and the trace is fixed to one, so invertibility is unnecessary.",
+      "nonvacuity": "The normalized identity is a density matrix, as is the projector onto the first basis vector.",
+      "quantifiers": "The target ranges over every qubit density matrix separately for each admissible channel.",
+      "scope_and_credit": "The state is the initial qubit density matrix in Sections II and III of the paper.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The sum includes both diagonal and off-diagonal matrix units, preserving the input-index reversal.",
+      "clause": "jamiolkowski",
+      "conclusion": "Lean sums a Kronecker product over both indices, with the map applied to the unit whose indices are reversed.",
+      "definitions": "The swap expands as matrix units in the first factor tensored with their reversed units in the second.",
+      "dependencies": "Matrix units and the Kronecker product realize the tensor products in the paper's definition.",
+      "hypotheses": "The linear map acts on the second factor while the identity acts on the first factor.",
+      "nonvacuity": "The Jamiołkowski matrix of the identity map is the swap operator by the displayed expansion.",
+      "quantifiers": "The Jamiołkowski construction applies to each complex-linear map between the qubit matrix spaces.",
+      "scope_and_credit": "The definition and swap expansion appear on page two in Section II before the Bayes rule.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The anticommutator equation remains defined when the input state is pure or singular.",
+      "clause": "bayes-rule",
+      "conclusion": "The left anticommutator uses the output state in the first factor and the candidate inverse. The right uses the input state in the second factor and the adjoint.",
+      "definitions": "The Choi matrix uses pairs in output-input order. The Bayes equation uses the separate Jamiołkowski construction.",
+      "dependencies": "The Choi positivity equivalence identifies the Lean complete positivity condition. The trace equality expresses trace preservation on the full algebra.",
+      "hypotheses": "The candidate is completely positive and preserves the trace on every input matrix. The Choi condition encodes complete positivity.",
+      "nonvacuity": "At the normalized identity the Pauli channel is a candidate and both sides give its Jamiołkowski matrix.",
+      "quantifiers": "The existential candidate ranges over all complex-linear maps on the qubit matrix algebra satisfying both channel conditions.",
+      "scope_and_credit": "This is the paper's equation one. The two summands on each side encode the anticommutator directly.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero-weight summands vanish, and the trace identity applies equally to matrix arguments that are singular.",
+      "clause": "self-adjointness",
+      "conclusion": "Both positions for the forward channel and its adjoint in the Bayes rule can be filled by the same Pauli channel.",
+      "definitions": "Conjugate transpose of the first matrix argument and trace of the product give the Hilbert–Schmidt pairing.",
+      "dependencies": "The channel formula and cyclicity of trace justify the trace identity. The pinned result includes this conjunct.",
+      "hypotheses": "Each Pauli matrix is Hermitian and all channel weights are real, which yields the self-adjointness identity.",
+      "nonvacuity": "The pairing on the full matrix algebra is nondegenerate, so equality on all pairs identifies the adjoint.",
+      "quantifiers": "The trace identity is quantified over every ordered pair of qubit matrices, for every admissible weight vector.",
+      "scope_and_credit": "Section II states self-adjointness immediately after equation three. It is included as a verification in the target.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Necessity includes all pure states and all four possible positions for the zero weight. Sufficiency applies to every allowed channel.",
+      "clause": "both-existence-directions",
+      "conclusion": "An inverse forces the state to be maximally mixed. At the maximally mixed state the channel itself supplies a Bayesian inverse.",
+      "definitions": "The state on the right is the complex scalar one half multiplied by the two-by-two identity.",
+      "dependencies": "The pinned result proves necessity and sufficiency. Its candidate is the channel itself at the maximally mixed state.",
+      "hypotheses": "The equivalence retains all three weight conditions and the density condition, together with the separately verified channel adjoint identity.",
+      "nonvacuity": "The maximally mixed state is allowed for every such channel. An admissible rank-one state exercises the necessity direction.",
+      "quantifiers": "For each admissible weight vector and each density matrix, the inverse map is quantified existentially inside the equivalence.",
+      "scope_and_credit": "This answers the first possibility in the final paragraph of Section V. The paper gives the maximally mixed case in Section II.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "3d41730f00cfc0b9a440f82a784fa24ef2b8d3eda8ac9e0a146229572ef47810",
+  "repository": "lean4human/L4H-20261210-234809-959F-ThreeWeightPauliBayesianInversionOnlyAtMaximalMixing",
+  "reviewer_operation": "site-review-OgvJdnBuMlSbg0tvrbPPME2crh_0ZaxChr4HUEj-eKw",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen manuscript and Lean cover every nonnegative real probability vector with three active weights and every qubit density matrix, using the two tensor factors and the anticommutator in equation one. The adjoint identity is stated after equation three. The existence equivalence answers the first possibility posed in Section V. Section II supplies existence at the maximally mixed state, and the fixed Trureturing result proves the full equivalence with all pure states and all zero-weight positions included.",
+  "source_digest": "5d5388e33278f147c7ac1debb03fb0ee21509b865d6580f7dc32769683ac38ec",
+  "target_id": "proposition"
+}
