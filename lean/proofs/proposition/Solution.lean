@@ -2,6 +2,7 @@
 import Target
 import D5.S3.QuantumChannels.PauliThreeWeightBayesianInverseUniqueness
 
+open scoped ComplexOrder MatrixOrder
 open D5.S3.QuantumChannels
 open D5.S3.Quantum.Foundation.FiniteKrausChannel.PhyslibLeaf
 
@@ -15,8 +16,9 @@ private theorem jam_eq (F : ThreeWeightQubitMap) :
 
 private theorem cptp_iff (F : ThreeWeightQubitMap) :
     threeWeightCPTP F ↔ CoPRelativeQuantumnessRefutation.IsCPTP F := by
-  have hChoi : MatrixMap.IsCompletelyPositive F ↔ (threeWeightChoi F).PosSemidef :=
-    MatrixMap.choi_PSD_iff_CP_map F
+  have hChoi : MatrixMap.IsCompletelyPositive F ↔ (threeWeightChoi F).PosSemidef := by
+    simpa only [threeWeightChoi, MatrixMap.choi_matrix] using
+      MatrixMap.choi_PSD_iff_CP_map F
   exact and_congr hChoi.symm Iff.rfl
 
 theorem wishpool_solution : wishpool_target_prop := by
@@ -27,7 +29,7 @@ theorem wishpool_solution : wishpool_target_prop := by
   constructor
   · exact hAdjoint
   · intro ρ hρ
-    rw [← hInverse ρ hρ]
+    refine Iff.trans ?_ (hInverse ρ hρ)
     apply exists_congr
     intro F
     unfold threeWeightBayesianInverse PauliThreeWeightBayesianInverseUniqueness.IsBayesianInverse
